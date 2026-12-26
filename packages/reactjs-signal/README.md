@@ -31,10 +31,12 @@ npm install reactjs-signal
 
 ```tsx
 import React from 'react';
-import { useSignal } from 'reactjs-signal';
+import { createSignal, useSignal } from 'reactjs-signal';
+
+const countSignal = createSignal({ count: 0 });
 
 const App = () => {
-  const [state, setState] = useSignal({ count: 0 });
+  const [state, setState] = useSignal(countSignal);
 
   return (
     <div>
