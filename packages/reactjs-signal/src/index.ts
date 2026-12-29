@@ -215,6 +215,12 @@ export function useSignalEffect(fn: () => void): void {
  * @param {T} value - The value to hydrate the signal with.
  */
 export function useHydrateSignal<T>(alienSignal: TWritableSignal<T>, value: T): void {
+  // A module-level signal can be reused across server requests.
+  if (typeof window === 'undefined') {
+    alienSignal(value);
+    return;
+  }
+
   const hydratedSet = getHydratedSet(alienSignal);
 
   if (hydratedSet.has(alienSignal)) return;
