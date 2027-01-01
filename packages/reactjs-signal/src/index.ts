@@ -111,7 +111,7 @@ export function useSignal<T>(
     } else {
       alienSignal(val);
     }
-  }, []);
+  }, [alienSignal]);
 
   return [value, setValue];
 }
@@ -175,7 +175,7 @@ export function useSetSignal<T>(
     } else {
       alienSignal(val);
     }
-  }, []);
+  }, [alienSignal]);
 }
 
 /**
