@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { createEffect, type TWritableSignal } from 'reactjs-signal';
+
+const mountedDevtools = new WeakMap<HTMLElement, { root: Root; stop: () => void }>();
 
 export function mountStoreDevtool(
   storeName: string,
@@ -29,14 +31,16 @@ export function mountStoreDevtool(
     rootElement = root;
   }
 
-  const newRoot = createRoot(rootElement);
+  const mounted = mountedDevtools.get(rootElement);
+  mounted?.stop();
+  const root = mounted?.root ?? createRoot(rootElement);
 
   const renderDevtool = (props: any | void) => {
     if (!props) {
       return;
     }
 
-    newRoot.render(createElement(ReactjsSignalDevtool, props));
+    root.render(createElement(ReactjsSignalDevtool, props));
   };
 
   renderDevtool(
@@ -47,7 +51,7 @@ export function mountStoreDevtool(
       }
   );
 
-  createEffect(() => {
+  const stop = createEffect(() => {
     renderDevtool(
       typeof store() === 'object'
         ? store()
@@ -56,4 +60,5 @@ export function mountStoreDevtool(
         }
     );
   });
+  mountedDevtools.set(rootElement, { root, stop });
 }
