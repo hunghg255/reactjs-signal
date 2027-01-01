@@ -196,8 +196,15 @@ export function useSetSignal<T>(
  */
 export function useSignalEffect(fn: () => void): void {
   useEffect(() => {
-    const eff = effect(fn);
-    return () => eff();
+    const stop = effect(() => {
+      const cleanup: unknown = fn();
+      if (typeof cleanup === 'function') {
+        return () => {
+          cleanup();
+        };
+      }
+    });
+    return stop;
   }, []);
 }
 
