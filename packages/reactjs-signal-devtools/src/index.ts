@@ -31,29 +31,12 @@ export function mountStoreDevtool(
 
   const newRoot = createRoot(rootElement);
 
-  const renderDevtool = (props: any | void) => {
-    if (!props) {
-      return;
-    }
+  createEffect(() => {
+    const value = store();
+    const props = value !== null && typeof value === 'object'
+      ? value
+      : { state: value };
 
     newRoot.render(createElement(ReactjsSignalDevtool, props));
-  };
-
-  renderDevtool(
-    typeof store() === 'object'
-      ? store()
-      : {
-        state: store(),
-      }
-  );
-
-  createEffect(() => {
-    renderDevtool(
-      typeof store() === 'object'
-        ? store()
-        : {
-          state: store(),
-        }
-    );
   });
 }
